@@ -59,7 +59,7 @@ func (l *links) _notifyPeers() {
 }
 
 type linkProtocol interface {
-	dial(ctx context.Context, url *url.URL, info linkInfo, options linkOptions) (net.Conn, error)
+	dial(ctx context.Context, url *url.URL, info linkInfo, options link) (net.Conn, error)
 	listen(ctx context.Context, url *url.URL, sintf string) (net.Listener, error)
 }
 
@@ -88,6 +88,7 @@ type linkOptions struct {
 	tlsSNI            string
 	password          []byte
 	maxBackoff        time.Duration
+	resolutionMode		ResolveMode
 }
 
 type Listener struct {
@@ -249,6 +250,7 @@ func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 				retErr = ErrLinkResolutionModeInvalid
 				return
 			}
+			options.resolutionMode = resolveMode
 		}
 		
 		// SNI headers must contain hostnames and not IP addresses, so we must make sure
