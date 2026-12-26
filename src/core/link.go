@@ -818,7 +818,15 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 	if err != nil {
 		return nil, err
 	}
-	resp, err := net.DefaultResolver.LookupIP(ctx, "ip", host)
+
+	var network string = "ip"
+	if rm == RESOLVE_TRY_IPV4 {
+		network = "ip4"
+	} else if rm == RESOLVE_TRY_IPV6 {
+		network = "ip6"
+	}
+	
+	resp, err := net.DefaultResolver.LookupIP(ctx, network, host)
 	if err != nil {
 		fmt.Printf("resolution e: %v\n", err)
 		return nil, err
