@@ -69,6 +69,7 @@ func (l *linkQUIC) dial(ctx context.Context, url *url.URL, info linkInfo, option
 			tlsconfig.ServerName = sni
 		}
 		hostport := net.JoinHostPort(ip.String(), fmt.Sprintf("%d", port))
+		// TODO: Not sure how to control `quic`'s dialer behavior
 		qc, err := quic.DialAddr(ctx, hostport, tlsconfig, l.quicconfig)
 		if err != nil {
 			return nil, err

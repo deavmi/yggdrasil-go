@@ -172,6 +172,7 @@ const ErrLinkNoSuitableIPs = linkError("peer has no suitable addresses")
 const ErrLinkToSelf = linkError("node cannot connect to self")
 const ErrLinkResolutionModeInvalid = linkError("invalid domain resolution mode")
 
+// Resolution mode for domain's in peer URIs
 type ResolveMode = uint8
 
 const (

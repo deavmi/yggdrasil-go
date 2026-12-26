@@ -129,6 +129,11 @@ func (l *linkWS) dial(ctx context.Context, url *url.URL, info linkInfo, options 
 			ResponseHeaderTimeout: 5 * time.Second,
 		}
 		defer transport.CloseIdleConnections()
+
+		// TODO: Not sure how the websocket's tdialer is contrlled?
+		// But I know it uses net.Dialer interface which means `u.String()`
+		// is the "network" parameter. Meaning I would need to do it
+		// there? But idk
 		wsconn, _, err := websocket.Dial(ctx, u.String(), &websocket.DialOptions{
 			HTTPClient: &http.Client{
 				Transport: transport,

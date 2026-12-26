@@ -40,7 +40,17 @@ func (l *linkTCP) dial(ctx context.Context, url *url.URL, info linkInfo, options
 		if err != nil {
 			return nil, err
 		}
-		return dialer.DialContext(ctx, "tcp", addr.String())
+
+		var addrSelector string;
+		if options.resolutionMode == RESOLVE_ANY {
+			addrSelector = "tcp"
+		} else if options.resolutionMode == RESOLVE_TRY_IPV4 {
+			addrSelector = "tcp4"
+		} else {
+			addrSelector = "tcp6"
+		}
+		
+		return dialer.DialContext(ctx, addrSelector, addr.String())
 	})
 }
 

@@ -52,7 +52,20 @@ func (l *linkTLS) dial(ctx context.Context, url *url.URL, info linkInfo, options
 			NetDialer: dialer,
 			Config:    tlsconfig,
 		}
-		return tlsdialer.DialContext(ctx, "tcp", addr.String())
+
+		// TODO: Need this be checked though based on certificate
+		// and domain? I am not a TLS expert but thought I need
+		// to add this here. As I might need to resolve something
+		// earlier?
+		var addrSelector string;
+		if options.resolutionMode == RESOLVE_ANY {
+			addrSelector = "tcp"
+		} else if options.resolutionMode == RESOLVE_TRY_IPV4 {
+			addrSelector = "tcp4"
+		} else {
+			addrSelector = "tcp6"
+		}
+		return tlsdialer.DialContext(ctx, addrSelector, addr.String())
 	})
 }
 
