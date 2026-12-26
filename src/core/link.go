@@ -59,7 +59,7 @@ func (l *links) _notifyPeers() {
 }
 
 type linkProtocol interface {
-	dial(ctx context.Context, url *url.URL, info linkInfo, options link) (net.Conn, error)
+	dial(ctx context.Context, url *url.URL, info linkInfo, options linkOptions) (net.Conn, error)
 	listen(ctx context.Context, url *url.URL, sintf string) (net.Listener, error)
 }
 
