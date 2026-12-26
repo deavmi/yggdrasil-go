@@ -793,23 +793,17 @@ func getResolutionMode(u *url.URL) ResolveMode {
 func resFromString(rm ResolveMode) string {
 	var addrSelector string
 	if rm == RESOLVE_ANY {
-		addrSelector = "tcp"
+		addrSelector = "ip"
 	} else if rm == RESOLVE_TRY_IPV4 {
-		addrSelector = "tcp4"
+		addrSelector = "ip4"
 	} else {
-		addrSelector = "tcp6"
+		addrSelector = "ip6"
 	}
 
 	return addrSelector
 }
 
 func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostname string, ip net.IP, port int) (net.Conn, error)) (net.Conn, error) {
-
-	fmt.Printf("Incoming URL: '%v'\n", url)
-	var rm = getResolutionMode(url)
-	fmt.Printf("Resolution mode for '%v' is: %v\n", url, rm)
-	fmt.Printf("What?\n")
-
 	host, p, err := net.SplitHostPort(url.Host)
 	if err != nil {
 		return nil, err
@@ -819,12 +813,14 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 		return nil, err
 	}
 
-	var network string = "ip"
-	if rm == RESOLVE_TRY_IPV4 {
-		network = "ip4"
-	} else if rm == RESOLVE_TRY_IPV6 {
-		network = "ip6"
-	}
+	// determine whether the user wants to only resolve
+	// the host's address (if in domain form) with its
+	// A record or AAAA record
+	fmt.Printf("Incoming URL: '%v'\n", url)
+	var rm = getResolutionMode(url)
+	fmt.Printf("Resolution mode for '%v' is: %v\n", url, rm)
+	fmt.Printf("What?\n")
+	var network string = resFromString(rm)
 	
 	resp, err := net.DefaultResolver.LookupIP(ctx, network, host)
 	if err != nil {
