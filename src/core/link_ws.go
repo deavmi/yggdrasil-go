@@ -129,7 +129,6 @@ func (l *linkWS) dial(ctx context.Context, url *url.URL, info linkInfo, options 
 			ResponseHeaderTimeout: 5 * time.Second,
 		}
 		defer transport.CloseIdleConnections()
-
 		wsconn, _, err := websocket.Dial(ctx, u.String(), &websocket.DialOptions{
 			HTTPClient: &http.Client{
 				Transport: transport,

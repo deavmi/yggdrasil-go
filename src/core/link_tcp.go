@@ -40,7 +40,6 @@ func (l *linkTCP) dial(ctx context.Context, url *url.URL, info linkInfo, options
 		if err != nil {
 			return nil, err
 		}
-
 		return dialer.DialContext(ctx, "tcp", addr.String())
 	})
 }

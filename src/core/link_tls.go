@@ -52,7 +52,6 @@ func (l *linkTLS) dial(ctx context.Context, url *url.URL, info linkInfo, options
 			NetDialer: dialer,
 			Config:    tlsconfig,
 		}
-
 		return tlsdialer.DialContext(ctx, "tcp", addr.String())
 	})
 }
