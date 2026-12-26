@@ -60,8 +60,6 @@ func (l *linkWSS) dial(ctx context.Context, url *url.URL, info linkInfo, options
 			TLSHandshakeTimeout:   5 * time.Second,
 		}
 		defer transport.CloseIdleConnections()
-		// TODO: See link_ws.go (for same todo within ITS `dial(...)`
-		// method)
 		wsconn, _, err := websocket.Dial(ctx, u.String(), &websocket.DialOptions{
 			HTTPClient: &http.Client{
 				Transport: transport,

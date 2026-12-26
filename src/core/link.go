@@ -816,15 +816,11 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 	// determine whether the user wants to only resolve
 	// the host's address (if in domain form) with its
 	// A record or AAAA record
-	fmt.Printf("Incoming URL: '%v'\n", url)
 	var rm = getResolutionMode(url)
-	fmt.Printf("Resolution mode for '%v' is: %v\n", url, rm)
-	fmt.Printf("What?\n")
 	var network string = resFromString(rm)
-	
+
 	resp, err := net.DefaultResolver.LookupIP(ctx, network, host)
 	if err != nil {
-		fmt.Printf("resolution e: %v\n", err)
 		return nil, err
 	}
 	var _ips [64]net.IP
@@ -842,27 +838,7 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 		case l.core.config.peerFilter != nil && !l.core.config.peerFilter(ip):
 			continue
 		}
-
-		// if user wants ONLY IPv4 then only try get those
-		if rm == RESOLVE_TRY_IPV4 {
-			if ip.To4() == nil {
-				fmt.Printf("Skipping IP '%v' as it is not IPv4", ip)
-				continue				
-			} else {
-				fmt.Printf("Got wanted IPv4: %v\n", ip)
-			}
-		} else if rm == RESOLVE_TRY_IPV6 {
-			if ip.To16() == nil {
-				fmt.Printf("Skipping IP '%v' as it is not IPv6", ip)
-				continue				
-			} else {
-				fmt.Printf("Got wanted IPv6: %v\n", ip)
-			}
-		} else {
-			// Do nothing
-		}
 		ips = append(ips, ip)
-		fmt.Printf("Got a valid IP: %v\n", ip)
 	}
 	if len(ips) == 0 {
 		return nil, ErrLinkNoSuitableIPs
@@ -874,8 +850,6 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 			url.RawQuery = ""
 			l.core.log.Debugln("Dialling", url.Redacted(), "reported error:", err)
 			continue
-		} else {
-			l.core.log.Debugln("Got IP", ip, "for URL: ", url);
 		}
 		return conn, nil
 	}
