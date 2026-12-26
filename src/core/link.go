@@ -88,7 +88,7 @@ type linkOptions struct {
 	tlsSNI            string
 	password          []byte
 	maxBackoff        time.Duration
-	resolutionMode		ResolveMode
+	resolutionMode    ResolveMode
 }
 
 type Listener struct {
@@ -253,7 +253,7 @@ func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 			}
 			options.resolutionMode = resolveMode
 		}
-		
+
 		// SNI headers must contain hostnames and not IP addresses, so we must make sure
 		// that we do not populate the SNI with an IP literal. We do this by splitting
 		// the host-port combo from the query option and then seeing if it parses to an

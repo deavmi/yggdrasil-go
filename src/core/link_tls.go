@@ -57,7 +57,7 @@ func (l *linkTLS) dial(ctx context.Context, url *url.URL, info linkInfo, options
 		// and domain? I am not a TLS expert but thought I need
 		// to add this here. As I might need to resolve something
 		// earlier?
-		var addrSelector string;
+		var addrSelector string
 		if options.resolutionMode == RESOLVE_ANY {
 			addrSelector = "tcp"
 		} else if options.resolutionMode == RESOLVE_TRY_IPV4 {
