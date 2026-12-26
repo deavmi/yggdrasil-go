@@ -88,7 +88,6 @@ type linkOptions struct {
 	tlsSNI            string
 	password          []byte
 	maxBackoff        time.Duration
-	resolutionMode    ResolveMode
 }
 
 type Listener struct {
@@ -247,22 +246,6 @@ func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 			}
 			options.maxBackoff = d
 		}
-
-		// // Determine (if explicitly requested) what
-		// // domain record type should be preferred
-		// // when resolving the peer's domain
-		// var resolveMode ResolveMode = RESOLVE_ANY
-		// if p := u.Query().Get("resolve"); p != "" {
-		// 	if p == "a" {
-		// 		resolveMode = RESOLVE_TRY_IPV4
-		// 	} else if p == "aaaa" {
-		// 		resolveMode = RESOLVE_TRY_IPV4
-		// 	} else {
-		// 		retErr = ErrLinkResolutionModeInvalid
-		// 		return
-		// 	}
-		// 	options.resolutionMode = resolveMode
-		// }
 
 		// SNI headers must contain hostnames and not IP addresses, so we must make sure
 		// that we do not populate the SNI with an IP literal. We do this by splitting
