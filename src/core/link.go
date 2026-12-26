@@ -173,13 +173,23 @@ const ErrLinkToSelf = linkError("node cannot connect to self")
 const ErrLinkResolutionModeInvalid = linkError("invalid domain resolution mode")
 
 // Resolution mode for domain's in peer URIs
-type ResolveMode = uint8
+type ResolveMode uint8
 
 const (
 	RESOLVE_ANY ResolveMode = iota
 	RESOLVE_TRY_IPV4
 	RESOLVE_TRY_IPV6
 )
+
+func (rm ResolveMode) String() string {
+	if rm == RESOLVE_ANY {
+		return "RESOLVE_ANY"
+	} else if rm == RESOLVE_TRY_IPV4 {
+		return "RESOLVE_TRY_IPV4"
+	} else {
+		return "RESOLVE_TRY_IPV6"
+	}
+}
 
 func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 	if _, err := l.dialerFor(u); err != nil {
@@ -238,21 +248,21 @@ func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 			options.maxBackoff = d
 		}
 
-		// Determine (if explicitly requested) what
-		// domain record type should be preferred
-		// when resolving the peer's domain
-		var resolveMode ResolveMode = RESOLVE_ANY
-		if p := u.Query().Get("resolve"); p != "" {
-			if p == "a" {
-				resolveMode = RESOLVE_TRY_IPV4
-			} else if p == "aaaa" {
-				resolveMode = RESOLVE_TRY_IPV4
-			} else {
-				retErr = ErrLinkResolutionModeInvalid
-				return
-			}
-			options.resolutionMode = resolveMode
-		}
+		// // Determine (if explicitly requested) what
+		// // domain record type should be preferred
+		// // when resolving the peer's domain
+		// var resolveMode ResolveMode = RESOLVE_ANY
+		// if p := u.Query().Get("resolve"); p != "" {
+		// 	if p == "a" {
+		// 		resolveMode = RESOLVE_TRY_IPV4
+		// 	} else if p == "aaaa" {
+		// 		resolveMode = RESOLVE_TRY_IPV4
+		// 	} else {
+		// 		retErr = ErrLinkResolutionModeInvalid
+		// 		return
+		// 	}
+		// 	options.resolutionMode = resolveMode
+		// }
 
 		// SNI headers must contain hostnames and not IP addresses, so we must make sure
 		// that we do not populate the SNI with an IP literal. We do this by splitting
@@ -763,7 +773,43 @@ func (l *links) handler(linkType linkType, options linkOptions, conn net.Conn, s
 	return err
 }
 
+func getResolutionMode(u *url.URL) ResolveMode {
+	// Determine (if explicitly requested) what
+	// domain record type should be preferred
+	// when resolving the peer's domain
+	var resolveMode ResolveMode = RESOLVE_ANY
+	if p := u.Query().Get("resolve"); p != "" {
+		if p == "a" {
+			resolveMode = RESOLVE_TRY_IPV4
+		} else if p == "aaaa" {
+			resolveMode = RESOLVE_TRY_IPV6
+		} else {
+			resolveMode = RESOLVE_ANY
+		}
+	}
+	return resolveMode
+}
+
+func resFromString(rm ResolveMode) string {
+	var addrSelector string
+	if rm == RESOLVE_ANY {
+		addrSelector = "tcp"
+	} else if rm == RESOLVE_TRY_IPV4 {
+		addrSelector = "tcp4"
+	} else {
+		addrSelector = "tcp6"
+	}
+
+	return addrSelector
+}
+
 func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostname string, ip net.IP, port int) (net.Conn, error)) (net.Conn, error) {
+
+	fmt.Printf("Incoming URL: '%v'\n", url)
+	var rm = getResolutionMode(url)
+	fmt.Printf("Resolution mode for '%v' is: %v\n", url, rm)
+	fmt.Printf("What?\n")
+
 	host, p, err := net.SplitHostPort(url.Host)
 	if err != nil {
 		return nil, err
@@ -774,6 +820,7 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 	}
 	resp, err := net.DefaultResolver.LookupIP(ctx, "ip", host)
 	if err != nil {
+		fmt.Printf("resolution e: %v\n", err)
 		return nil, err
 	}
 	var _ips [64]net.IP
@@ -791,7 +838,27 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 		case l.core.config.peerFilter != nil && !l.core.config.peerFilter(ip):
 			continue
 		}
+
+		// if user wants ONLY IPv4 then only try get those
+		if rm == RESOLVE_TRY_IPV4 {
+			if ip.To4() == nil {
+				fmt.Printf("Skipping IP '%v' as it is not IPv4", ip)
+				continue				
+			} else {
+				fmt.Printf("Got wanted IPv4: %v\n", ip)
+			}
+		} else if rm == RESOLVE_TRY_IPV6 {
+			if ip.To16() == nil {
+				fmt.Printf("Skipping IP '%v' as it is not IPv6", ip)
+				continue				
+			} else {
+				fmt.Printf("Got wanted IPv6: %v\n", ip)
+			}
+		} else {
+			// Do nothing
+		}
 		ips = append(ips, ip)
+		fmt.Printf("Got a valid IP: %v\n", ip)
 	}
 	if len(ips) == 0 {
 		return nil, ErrLinkNoSuitableIPs
@@ -803,6 +870,8 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 			url.RawQuery = ""
 			l.core.log.Debugln("Dialling", url.Redacted(), "reported error:", err)
 			continue
+		} else {
+			l.core.log.Debugln("Got IP", ip, "for URL: ", url);
 		}
 		return conn, nil
 	}

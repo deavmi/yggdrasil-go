@@ -38,19 +38,13 @@ func (l *linkTCP) dial(ctx context.Context, url *url.URL, info linkInfo, options
 		}
 		dialer, err := l.tcp.dialerFor(addr, info.sintf)
 		if err != nil {
+			fmt.Printf("Error: %v\n", err)
 			return nil, err
-		}
-
-		var addrSelector string
-		if options.resolutionMode == RESOLVE_ANY {
-			addrSelector = "tcp"
-		} else if options.resolutionMode == RESOLVE_TRY_IPV4 {
-			addrSelector = "tcp4"
 		} else {
-			addrSelector = "tcp6"
+			fmt.Printf("Got dialer: %v\n", dialer)
 		}
-
-		return dialer.DialContext(ctx, addrSelector, addr.String())
+		
+		return dialer.DialContext(ctx, "tcp", addr.String())
 	})
 }
 
