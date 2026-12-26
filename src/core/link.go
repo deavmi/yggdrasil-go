@@ -169,6 +169,15 @@ const ErrLinkMaxBackoffInvalid = linkError("max backoff duration invalid")
 const ErrLinkSNINotSupported = linkError("SNI not supported on this link type")
 const ErrLinkNoSuitableIPs = linkError("peer has no suitable addresses")
 const ErrLinkToSelf = linkError("node cannot connect to self")
+const ErrLinkResolutionModeInvalid = linkError("invalid domain resolution mode")
+
+type ResolveMode = uint8
+
+const (
+	RESOLVE_ANY ResolveMode = iota
+	RESOLVE_TRY_IPV4
+	RESOLVE_TRY_IPV6
+)
 
 func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 	if _, err := l.dialerFor(u); err != nil {
@@ -226,6 +235,22 @@ func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 			}
 			options.maxBackoff = d
 		}
+
+		// Determine (if explicitly requested) what
+		// domain record type should be preferred
+		// when resolving the peer's domain
+		var resolveMode ResolveMode = RESOLVE_ANY
+		if p := u.Query().Get("resolve"); p != "" {
+			if p == "a" {
+				resolveMode = RESOLVE_TRY_IPV4
+			} else if p == "aaaa" {
+				resolveMode = RESOLVE_TRY_IPV4
+			} else {
+				retErr = ErrLinkResolutionModeInvalid
+				return
+			}
+		}
+		
 		// SNI headers must contain hostnames and not IP addresses, so we must make sure
 		// that we do not populate the SNI with an IP literal. We do this by splitting
 		// the host-port combo from the query option and then seeing if it parses to an
