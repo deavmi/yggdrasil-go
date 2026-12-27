@@ -786,8 +786,8 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 	// determine whether the user wants to only resolve
 	// the host's address (if in domain form) with its
 	// A record or AAAA record
-	var rm = getResolutionMode(url)
-	var network string = rm.String()
+	rm := getResolutionMode(url)
+	network := rm.String()
 
 	resp, err := net.DefaultResolver.LookupIP(ctx, network, host)
 	if err != nil {
