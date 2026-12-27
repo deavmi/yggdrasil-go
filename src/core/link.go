@@ -180,16 +180,6 @@ const (
 	RESOLVE_TRY_IPV6
 )
 
-func (rm ResolveMode) String() string {
-	if rm == RESOLVE_ANY {
-		return "RESOLVE_ANY"
-	} else if rm == RESOLVE_TRY_IPV4 {
-		return "RESOLVE_TRY_IPV4"
-	} else {
-		return "RESOLVE_TRY_IPV6"
-	}
-}
-
 func (l *links) add(u *url.URL, sintf string, linkType linkType) error {
 	if _, err := l.dialerFor(u); err != nil {
 		return err
@@ -773,17 +763,14 @@ func getResolutionMode(u *url.URL) ResolveMode {
 	return resolveMode
 }
 
-func resFromString(rm ResolveMode) string {
-	var addrSelector string
+func (rm ResolveMode) String() string {
 	if rm == RESOLVE_ANY {
-		addrSelector = "ip"
+		return "ip"
 	} else if rm == RESOLVE_TRY_IPV4 {
-		addrSelector = "ip4"
+		return "ip4"
 	} else {
-		addrSelector = "ip6"
+		return "ip6"
 	}
-
-	return addrSelector
 }
 
 func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostname string, ip net.IP, port int) (net.Conn, error)) (net.Conn, error) {
@@ -800,7 +787,7 @@ func (l *links) findSuitableIP(ctx context.Context, url *url.URL, fn func(hostna
 	// the host's address (if in domain form) with its
 	// A record or AAAA record
 	var rm = getResolutionMode(url)
-	var network string = resFromString(rm)
+	var network string = rm.String()
 
 	resp, err := net.DefaultResolver.LookupIP(ctx, network, host)
 	if err != nil {
