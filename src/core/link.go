@@ -750,17 +750,17 @@ func getResolutionMode(u *url.URL) ResolveMode {
 	// Determine (if explicitly requested) what
 	// domain record type should be preferred
 	// when resolving the peer's domain
-	var resolveMode ResolveMode = RESOLVE_ANY
 	if p := u.Query().Get("resolve"); p != "" {
 		if p == "a" {
-			resolveMode = RESOLVE_TRY_IPV4
+			return RESOLVE_TRY_IPV4
 		} else if p == "aaaa" {
-			resolveMode = RESOLVE_TRY_IPV6
+			return RESOLVE_TRY_IPV6
 		} else {
-			resolveMode = RESOLVE_ANY
+			return RESOLVE_ANY
 		}
+	} else {
+		return RESOLVE_ANY
 	}
-	return resolveMode
 }
 
 func (rm ResolveMode) String() string {
